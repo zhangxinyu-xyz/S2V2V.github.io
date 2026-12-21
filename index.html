@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S²V2V: Training-Free Video-to-Video with Sparse Points and Motion Guidance</title>
+  <meta name="description" content="S²V2V (BMVC 2025) is a training-free method for motion-controllable video generation with double sparse guidance: sparse point guidance and sparsity-based motion guidance.">
+  <meta name="keywords" content="S2V2V, video generation, motion control, training-free, video diffusion, BMVC 2025">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zhangxinyu-xyz.github.io/S2V2V/">
+  <meta property="og:title" content="S²V2V: Training-Free Video-to-Video with Sparse Points and Motion Guidance">
+  <meta property="og:description" content="Training-free motion-controllable video generation with sparse points and sparsity-based motion guidance (BMVC 2025).">
+  <meta property="og:image" content="https://zhangxinyu-xyz.github.io/S2V2V/assets/imgs/framework.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2317141f'/%3E%3Cpath d='M20 42 C26 22 38 46 44 22' fill='none' stroke='%23b7a6f2' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='20' cy='42' r='6' fill='%23f2a541'/%3E%3Ccircle cx='44' cy='22' r='6' fill='%23f2a541'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="venue">BMVC 2025</p>
+    <h1>S²V2V</h1>
+    <p class="subtitle">Training-Free Video-to-Video with Sparse Points and Motion Guidance</p>
+    <p class="authors">
+      <span><a href="https://zhangxinyu-xyz.github.io/">Xinyu Zhang</a><sup>1</sup></span>
+      <span><a href="https://zichengduan.github.io/">Zicheng Duan</a><sup>2</sup></span>
+      <span><a href="https://donggong1.github.io/">Dong Gong</a><sup>3</sup></span>
+      <span><a href="https://lingqiao-adelaide.github.io/lingqiaoliu.github.io/">Lingqiao Liu</a><sup>2</sup></span>
+    </p>
+    <p class="affil">
+      <span><sup>1</sup>The University of Auckland</span>
+      <span><sup>2</sup>The University of Adelaide</span>
+      <span><sup>3</sup>University of New South Wales</span>
+    </p>
+    <nav class="links" aria-label="Paper links">
+      <a class="btn" href="https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_257/paper.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5"/></svg>Paper</a>
+      <a class="btn" href="https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_257/supplementary.zip">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 8h18v12H3z"/><path d="M3 8l2.5-4h13L21 8"/><path d="M10 12h4"/></svg>Supplementary</a>
+      <a class="btn" href="https://arxiv.org/abs/2501.07563">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 2h8l5 5v15H6z"/><path d="M9 12h7M9 16h7"/></svg>arXiv</a>
+      <a class="btn" href="https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_257/poster.pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Poster</a>
+      <a class="btn" href="#video">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg>Video</a>
+      <a class="btn" href="https://github.com/zhangxinyu-xyz/S2V2V">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>Code</a>
+    </nav>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Sections">
+  <div class="wrap scroll">
+    <a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#video">Video</a><a href="#reference">Reference video</a><a href="#trajectory">Box trajectory</a><a href="#dit">DiT</a><a href="#scenarios">Complex scenarios</a><a href="#training-based">With MotionDirector</a><a href="#bibtex">BibTeX</a>
+  </div>
+</nav>
+
+<main>
+  <section id="abstract">
+    <div class="wrap narrow">
+      <h2>Abstract</h2>
+      <p>Most existing training-free, motion-controllable video-to-video generation methods typically operate on attention maps or noise estimation for motion guidance.
+        Despite development, they often struggle to maintain consistent temporal coherence across frames and to accurately follow the guided motion.
+        In this paper, we propose S²V2V, a novel training-free paradigm with double sparse guidance, to address the challenge of generating temporally consistent videos with motion guidance.
+        Specifically, we introduce two types of explicit guidance from the reference videos, i.e., i) sparse point guidance, extracted from inter-frame motion correlation patterns at selected sparse key points, and ii) sparsity-based motion guidance, obtained by refining motion correlation patterns in a local region around those sparse points.
+        To further improve temporal consistency, we incorporate a sparse motion consistency loss during the denoising process, encouraging the generated motion representations to align with the reference guidance in the sparse regions.
+        The gradient of this loss in latent space is then used to steer the generation toward precise motion control.
+        Extensive experiments demonstrate that S²V2V sets a new standard for efficient, temporally coherent video generation in various scenarios, particularly in local object motion and box-trajectory-guided motion.</p>
+    </div>
+  </section>
+
+  <section id="method">
+    <div class="wrap">
+      <h2>Method</h2>
+      <div class="intro"><p>S²V2V reads the motion of the reference video from the inter-frame correlations of its temporal-attention features at a few sparse points, and enforces the same correlations while a frozen, pre-trained video diffusion model denoises the new video.</p></div>
+      <figure class="fig">
+        <div class="frame"><img src="assets/imgs/framework.png" width="2114" height="801" alt="Pipeline of S2V2V. Top: the reference video, inverted to noise z_t', passes through the frozen U-Net with a null text; the sparse points guidance p and the sparsity-based motion guidance M-hat are extracted. Bottom: the inverted noise z_T passes through the U-Net with the text y; the sparse motion pattern M-hat-prime is computed at the given point p. The sparse motion consistency loss L_p compares the two patterns at each denoising step, which gives z_(t-1)." loading="lazy"></div>
+        <figcaption>The pipeline of S²V2V. The sparsity-based motion guidance is extracted from the reference video for each sparse point <i>p</i>. During denoising, the sparse motion consistency loss <i>L<sub>p</sub></i> between this guidance and the sparse motion pattern of the noisy latent <i>z<sub>t</sub></i> guides the noise estimation.</figcaption>
+      </figure>
+      <div class="steps">
+        <div class="step">
+          <span class="num">1</span>
+          <h3>Sparse point guidance</h3>
+          <p>A few points of interest are chosen in the reference video, by a click or as the centre of a box. The feature of each point in one frame is matched against every position of the later frames of the inverted video. The softmax of these similarities is a soft map of where the point moves.</p>
+        </div>
+        <div class="step">
+          <span class="num">2</span>
+          <h3>Sparsity-based motion guidance</h3>
+          <p>Correlations between distant frames can be wrong. A hard shrinkage keeps each map only in a local region around the tracked point and renormalises it. The rectified pattern is a more reliable motion guidance.</p>
+        </div>
+        <div class="step">
+          <span class="num">3</span>
+          <h3>Sparse motion consistency loss</h3>
+          <p>During denoising, the same sparse patterns are computed from the temporal-attention outputs of the noisy latent. The gradient of their distance to the guidance is added to the noise estimate. No parameter is updated.</p>
+        </div>
+      </div>
+      <p class="note">For box trajectories, a video of the moving box is the reference: the centre of the box is the sparse point and the box is the local region, on top of the noise initialisation of FreeTraj. On DiTs such as CogVideoX, the features of every second transformer block are reshaped into frames and the same guidance applies.</p>
+    </div>
+  </section>
+
+  <section id="video">
+    <div class="wrap">
+      <h2>Video</h2>
+      <div class="intro"><p>The BMVC 2025 presentation (3 min).</p></div>
+      <video class="talk" controls preload="none" poster="assets/posters/presentation.jpg" aria-label="BMVC 2025 presentation of S2V2V">
+        <source src="assets/videos/presentation.mp4" type="video/mp4">
+      </video>
+    </div>
+  </section>
+
+  <section id="reference">
+    <div class="wrap wide">
+      <h2>Motion transfer from a reference video</h2>
+      <div class="intro"><p>Built on ZeroScope and guided by one clicked point, S²V2V follows the motion of the reference video and keeps the subject coherent across frames. It is compared with training-free methods and with training-based methods, which fine-tune on the reference video.</p></div>
+      <p class="legend"><span>Training-free</span><span class="tb">Training-based</span><span class="ours">Ours</span></p>
+      <div class="ex"><p class="prompt">A panda is lifting weights in a garden.</p>
+        <div class="strip" style="--cols:7"><div class="strip-in">
+          <div class="labels"><span>Reference</span><span>AnyV2V</span><span>MotionClone</span><span class="ours">S²V2V</span><span class="tb">Tune-A-Video</span><span class="tb">ControlVideo</span><span class="tb">MotionDirector</span></div>
+          <video data-src="assets/videos/fig4_panda_lifting.mp4" poster="assets/posters/fig4_panda_lifting.jpg" muted loop playsinline aria-label="Seven videos side by side for the panda prompt: reference, AnyV2V, MotionClone, S2V2V, Tune-A-Video, ControlVideo, MotionDirector"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A truck drifts on a muddy off-road track, sepia-toned.</p>
+        <div class="strip" style="--cols:7"><div class="strip-in">
+          <div class="labels"><span>Reference</span><span>AnyV2V</span><span>MotionClone</span><span class="ours">S²V2V</span><span class="tb">Tune-A-Video</span><span class="tb">ControlVideo</span><span class="tb">MotionDirector</span></div>
+          <video data-src="assets/videos/fig4_truck_drifting.mp4" poster="assets/posters/fig4_truck_drifting.jpg" muted loop playsinline aria-label="Seven videos side by side for the truck prompt: reference, AnyV2V, MotionClone, S2V2V, Tune-A-Video, ControlVideo, MotionDirector"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A dog in the grass in the sun.</p>
+        <div class="strip" style="--cols:7"><div class="strip-in">
+          <div class="labels"><span>Reference</span><span>AnyV2V</span><span>MotionClone</span><span class="ours">S²V2V</span><span class="tb">Tune-A-Video</span><span class="tb">ControlVideo</span><span class="tb">MotionDirector</span></div>
+          <video data-src="assets/videos/supp13_dog_grass.mp4" poster="assets/posters/supp13_dog_grass.jpg" muted loop playsinline aria-label="Seven videos side by side for the dog prompt: reference, AnyV2V, MotionClone, S2V2V, Tune-A-Video, ControlVideo, MotionDirector"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A man does a trick with a scooter in a wooded field.</p>
+        <div class="strip" style="--cols:7"><div class="strip-in">
+          <div class="labels"><span>Reference</span><span>AnyV2V</span><span>MotionClone</span><span class="ours">S²V2V</span><span class="tb">Tune-A-Video</span><span class="tb">ControlVideo</span><span class="tb">MotionDirector</span></div>
+          <video data-src="assets/videos/supp13_scooter.mp4" poster="assets/posters/supp13_scooter.jpg" muted loop playsinline aria-label="Seven videos side by side for the scooter prompt: reference, AnyV2V, MotionClone, S2V2V, Tune-A-Video, ControlVideo, MotionDirector"></video>
+        </div></div></div>
+    </div>
+  </section>
+
+  <section id="trajectory">
+    <div class="wrap wide">
+      <h2>Box-trajectory control</h2>
+      <div class="intro"><p>Built on VideoCrafter2, with the initial noise of FreeTraj. The green box marks the target trajectory. Direct is plain inference from random noise without any guidance.</p></div>
+      <div class="ex"><p class="prompt">A man in gray clothes running in the summer.</p>
+        <div class="strip" style="--cols:5"><div class="strip-in">
+          <div class="labels"><span>Box trajectory</span><span>Direct</span><span>Peekaboo</span><span>FreeTraj</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/fig5_man_running.mp4" poster="assets/posters/fig5_man_running.jpg" muted loop playsinline aria-label="Five videos side by side for the man prompt: box trajectory, Direct, Peekaboo, FreeTraj, S2V2V"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A kangaroo jumping in the Australian outback.</p>
+        <div class="strip" style="--cols:5"><div class="strip-in">
+          <div class="labels"><span>Box trajectory</span><span>Direct</span><span>Peekaboo</span><span>FreeTraj</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/fig5_kangaroo_jumping.mp4" poster="assets/posters/fig5_kangaroo_jumping.jpg" muted loop playsinline aria-label="Five videos side by side for the kangaroo prompt: box trajectory, Direct, Peekaboo, FreeTraj, S2V2V"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A lion running on the grasslands.</p>
+        <div class="strip" style="--cols:5"><div class="strip-in">
+          <div class="labels"><span>Box trajectory</span><span>Direct</span><span>Peekaboo</span><span>FreeTraj</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/supp14_lion_grasslands.mp4" poster="assets/posters/supp14_lion_grasslands.jpg" muted loop playsinline aria-label="Five videos side by side for the lion prompt: box trajectory, Direct, Peekaboo, FreeTraj, S2V2V"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A panda surfing in the universe.</p>
+        <div class="strip" style="--cols:5"><div class="strip-in">
+          <div class="labels"><span>Box trajectory</span><span>Direct</span><span>Peekaboo</span><span>FreeTraj</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/supp14_panda_surfing.mp4" poster="assets/posters/supp14_panda_surfing.jpg" muted loop playsinline aria-label="Five videos side by side for the surfing panda prompt: box trajectory, Direct, Peekaboo, FreeTraj, S2V2V"></video>
+        </div></div></div>
+      <div class="ex"><p class="prompt">A rabbit burrowing downwards into its warren.</p>
+        <div class="strip" style="--cols:5"><div class="strip-in">
+          <div class="labels"><span>Box trajectory</span><span>Direct</span><span>Peekaboo</span><span>FreeTraj</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/supp14_rabbit_burrowing.mp4" poster="assets/posters/supp14_rabbit_burrowing.jpg" muted loop playsinline aria-label="Five videos side by side for the rabbit prompt: box trajectory, Direct, Peekaboo, FreeTraj, S2V2V"></video>
+        </div></div></div>
+    </div>
+  </section>
+
+  <section id="dit">
+    <div class="wrap">
+      <h2>S²V2V on a DiT</h2>
+      <div class="intro"><p>On CogVideoX, a DiT with 3D full attention, the same guidance improves the temporal coherence of the generated motion over the baseline without it.</p></div>
+      <div class="ex"><p class="prompt">A lion is running on the road.</p>
+        <div class="strip" style="--cols:3"><div class="strip-in">
+          <div class="labels"><span>Reference</span><span>Baseline</span><span class="ours">S²V2V</span></div>
+          <video data-src="assets/videos/fig6b_lion_dit.mp4" poster="assets/posters/fig6b_lion_dit.jpg" muted loop playsinline aria-label="Three videos side by side: reference, CogVideoX baseline, S2V2V"></video>
+        </div></div></div>
+    </div>
+  </section>
+
+  <section id="scenarios">
+    <div class="wrap wide">
+      <h2>Complex scenarios and gesture simulation</h2>
+      <div class="intro"><p>Several objects are guided with one point per instance, and under occlusion the guidance is skipped on the occluded frames. Hand movements filmed with a phone can drive the head of a snake or the ear of a rabbit, motions that are hard to film directly.</p></div>
+      <div class="grid2">
+        <div class="ex"><p class="prompt">Two bears perform judo on a tatami mat. <span class="tag">Multiple objects</span></p>
+          <div class="strip" style="--cols:2"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span class="ours">S²V2V</span></div>
+            <video data-src="assets/videos/fig6c1_bears_judo.mp4" poster="assets/posters/fig6c1_bears_judo.jpg" muted loop playsinline aria-label="Reference video and the S2V2V video of two bears doing judo"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A cat is looking around a window. <span class="tag">Occlusion</span></p>
+          <div class="strip" style="--cols:2"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span class="ours">S²V2V</span></div>
+            <video data-src="assets/videos/fig6c2_cat_window.mp4" poster="assets/posters/fig6c2_cat_window.jpg" muted loop playsinline aria-label="Reference video and the S2V2V video of a cat looking around a window"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A dog moving fast from far to near. <span class="tag">Drastic change</span></p>
+          <div class="strip" style="--cols:2"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span class="ours">S²V2V</span></div>
+            <video data-src="assets/videos/fig6c3_dog_far_to_near.mp4" poster="assets/posters/fig6c3_dog_far_to_near.jpg" muted loop playsinline aria-label="Reference video and the S2V2V video of a dog approaching fast"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A snake is moving forward. <span class="tag">Gesture</span></p>
+          <div class="strip" style="--cols:2"><div class="strip-in">
+            <div class="labels"><span>Hand with a ball</span><span class="ours">S²V2V</span></div>
+            <video data-src="assets/videos/fig6d1_snake.mp4" poster="assets/posters/fig6d1_snake.jpg" muted loop playsinline aria-label="A hand holding a moving ball and the S2V2V video of a snake moving forward"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A rabbit is moving its ear. <span class="tag">Gesture</span></p>
+          <div class="strip" style="--cols:2"><div class="strip-in">
+            <div class="labels"><span>Bending finger</span><span class="ours">S²V2V</span></div>
+            <video data-src="assets/videos/fig6d2_rabbit_ear.mp4" poster="assets/posters/fig6d2_rabbit_ear.jpg" muted loop playsinline aria-label="A bending finger and the S2V2V video of a rabbit moving its ear"></video>
+          </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="training-based">
+    <div class="wrap wide">
+      <h2>A complement to training-based methods</h2>
+      <div class="intro"><p>Being training-free, S²V2V can be added on top of a training-based method such as MotionDirector, with the same seed and initial noise. It further improves the temporal consistency and the alignment with the reference motion.</p></div>
+      <div class="grid2">
+        <div class="ex"><p class="prompt">A panda is riding a bicycle in a garden.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_panda_bicycle.mp4" poster="assets/posters/supp12_panda_bicycle.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a panda riding a bicycle"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">An alien is riding a bicycle on Mars.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_alien_bicycle.mp4" poster="assets/posters/supp12_alien_bicycle.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: an alien riding a bicycle"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A monkey is playing golf on a field full of flowers.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_monkey_golf.mp4" poster="assets/posters/supp12_monkey_golf.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a monkey playing golf"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A man is playing golf in front of the White House.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_man_golf.mp4" poster="assets/posters/supp12_man_golf.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a man playing golf"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A bear is lifting weights.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_bear_lifting.mp4" poster="assets/posters/supp12_bear_lifting.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a bear lifting weights"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A dog is lifting weights.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_dog_lifting.mp4" poster="assets/posters/supp12_dog_lifting.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a dog lifting weights"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A robot is skateboarding in a cyberpunk city.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_robot_skateboarding.mp4" poster="assets/posters/supp12_robot_skateboarding.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a robot skateboarding"></video>
+          </div></div></div>
+        <div class="ex"><p class="prompt">A teddy bear skateboarding in Times Square New York.</p>
+          <div class="strip" style="--cols:3"><div class="strip-in">
+            <div class="labels"><span>Reference</span><span>MotionDirector</span><span class="ours">+ S²V2V</span></div>
+            <video data-src="assets/videos/supp12_teddy_skateboarding.mp4" poster="assets/posters/supp12_teddy_skateboarding.jpg" muted loop playsinline aria-label="Reference, MotionDirector, and MotionDirector with S2V2V: a teddy bear skateboarding"></video>
+          </div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="bibtex">
+    <div class="wrap narrow">
+      <div class="bibhead"><h2>BibTeX</h2><button id="copy" type="button">Copy</button></div>
+      <pre id="bib">@inproceedings{Zhang_2025_BMVC,
+author    = {Xinyu Zhang and Zicheng Duan and Dong Gong and Lingqiao Liu},
+title     = {S$^2$V2V: Training-Free Video-to-Video with Sparse Points and Motion Guidance},
+booktitle = {36th British Machine Vision Conference 2025, {BMVC} 2025, Sheffield, UK, November 24-27, 2025},
+publisher = {BMVA},
+year      = {2025},
+url       = {https://bmva-archive.org.uk/bmvc/2025/assets/papers/Paper_257/paper.pdf}
+}</pre>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Website template inspired by <a href="https://github.com/nerfies/nerfies.github.io">Nerfies</a>.</p>
+  </div>
+</footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
