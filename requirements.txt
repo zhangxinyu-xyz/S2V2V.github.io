@@ -1,0 +1,24 @@
+# torch / torchvision: install first, for your CUDA version (tested: torch 2.8.0 + cu128)
+# transformers==4.34.1 and tokenizers==0.14.1: installed with --no-deps by setup_env.sh
+
+# diffusers: the modified copy in reference_based/third_party/ needs no installation
+huggingface_hub==0.25.2
+accelerate==1.0.1
+safetensors>=0.4
+numpy<2
+decord==0.6.0
+einops
+imageio==2.33.0
+imageio-ffmpeg>=0.5.1
+opencv-python-headless
+Pillow
+regex
+requests
+filelock
+importlib_metadata
+packaging
+pyyaml
+tqdm
+
+# point-picking GUI (preprocess/pick_points.py; runs on a laptop, no torch needed)
+# pygame
