@@ -17,7 +17,7 @@
   </p>
 
   <p>
-    <a href="https://zhangxinyu-xyz.github.io/S2V2V/"><img src="https://img.shields.io/badge/Project-Page-green"></a>
+    <a href="https://zhangxinyu-xyz.github.io/S2V2V.github.io/"><img src="https://img.shields.io/badge/Project-Page-green"></a>
     <a href="https://bmvc2025.bmva.org/proceedings/257/"><img src="https://img.shields.io/badge/BMVC-2025-blue"></a>
     <a href="https://arxiv.org/abs/2501.07563"><img src="https://img.shields.io/badge/arXiv-2501.07563-b31b1b"></a>
   </p>
@@ -80,7 +80,7 @@ motion guidance explicit and sparse:
 ### Clone this repo
 
 ```
-git clone https://github.com/zhangxinyu-xyz/S2V2V.git
+git clone https://github.com/zhangxinyu-xyz/S2V2V.github.io.git S2V2V
 ```
 
 The structure of the repo:
